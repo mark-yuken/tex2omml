@@ -116,7 +116,7 @@ Options: `fontSize` (points), `color` (`"RRGGBB"`), `fallback` (default `true`),
 
 LaTeX is parsed by [Temml](https://temml.org) into MathML, then tex2omml maps the MathML tree to OMML (fractions, scripts, n-ary operators with their bodies, delimiters, accents, matrices, equation arrays, ...). A small pre-processor rewrites `physics` and `siunitx` commands that Temml handles differently from those packages.
 
-Every equation in [corpus/physics.tex](corpus/physics.tex) (164 so far, from mechanics to general relativity) is converted in the tests, and [COVERAGE.md](COVERAGE.md) reports the result. `npm run gallery` builds [examples/physics-gallery.pptx](examples/physics-gallery.pptx) for checking by eye in PowerPoint.
+Every equation in [corpus/](corpus/) (164 so far, from mechanics to general relativity) is converted in the tests, and [COVERAGE.md](COVERAGE.md) reports the result. `npm run gallery` builds [examples/physics-gallery.pptx](examples/physics-gallery.pptx) for checking by eye in PowerPoint.
 
 ## Known limitations
 
@@ -132,6 +132,10 @@ Found an equation that converts badly? Please [open an issue](https://github.com
 
 - Python package
 - OMML → LaTeX
+
+## Contributing
+
+Contributions are welcome, and most are small: report an equation that converts badly, add equations from your field to the corpus, or pick a [good first issue](https://github.com/mark-yuken/tex2omml/labels/good%20first%20issue). See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Development
 
