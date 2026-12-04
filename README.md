@@ -4,6 +4,8 @@
 
 Write `$E = mc^2$` in a slide or a document, run `tex2omml`, and get real Office equations (OMML) that you can click and edit in PowerPoint and Word, not pictures.
 
+![A PptxGenJS slide with raw LaTeX becomes a slide with native PowerPoint equations after running npx tex2omml](docs/demo.gif)
+
 ```bash
 npx tex2omml lecture.pptx        # writes lecture.math.pptx
 npx tex2omml notes.docx -o out.docx
