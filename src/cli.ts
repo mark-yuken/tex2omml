@@ -15,6 +15,9 @@ Options:
   -o, --output <file>   Single-input output file (default: <name>.math.<ext>)
   --font-size <pt>      Equation font size (default: the size of the replaced text)
   --no-fallback         Do not keep the LaTeX text for apps without Office math
+
+Input files must end in .pptx or .docx (case-insensitive).
+Exit status: 0 success, 1 equation failures, 2 file-level failures (highest priority).
 `;
 
 async function main(argv: string[]): Promise<number> {
@@ -59,6 +62,9 @@ async function main(argv: string[]): Promise<number> {
   let exitCode = 0;
   for (const input of args) {
     try {
+      if (!/\.(pptx|docx)$/i.test(input)) {
+        throw new Error("unsupported file extension; expected .pptx or .docx");
+      }
       const target = out ?? input.replace(/\.(pptx|docx)$/i, ".math.$1");
       if (args.length > 1 && inputs.has(resolve(target))) {
         throw new Error("output would overwrite an input file");
@@ -69,10 +75,10 @@ async function main(argv: string[]): Promise<number> {
       writeFileSync(target, data);
       process.stdout.write(`${report.converted} equation(s) converted -> ${target}\n`);
       for (const f of report.failed) process.stderr.write(`could not convert in ${input} (${f.part}): ${f.latex}\n  ${f.error}\n`);
-      if (report.failed.length) exitCode = 1;
+      if (report.failed.length && exitCode === 0) exitCode = 1;
     } catch (e) {
       process.stderr.write(`error: ${input}: ${e instanceof Error ? e.message : String(e)}\n`);
-      if (exitCode === 0) exitCode = 2;
+      exitCode = 2;
     }
   }
   return exitCode;

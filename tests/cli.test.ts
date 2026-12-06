@@ -25,6 +25,14 @@ async function document(name: string, equation = "$x$") {
   writeFileSync(join(dir, name), await zip.generateAsync({ type: "nodebuffer" }));
 }
 
+async function fixture(name: string, kind: "valid" | "equation-failure" | "file-failure") {
+  if (kind === "file-failure") {
+    writeFileSync(join(dir, name), "invalid zip");
+    return;
+  }
+  await document(name, kind === "equation-failure" ? "$\\frac{a$" : "$x$");
+}
+
 it.each([
   ["first deck.pptx", "second.pptx"],
   ["first notes.docx", "second.docx"],
@@ -56,6 +64,33 @@ it.each(["equation", "invalid", "missing"])("continues after a %s error", async 
   expect(readdirSync(dir)).toContain("good.math.docx");
 });
 
+it.each(["equation-first", "file-first"])("gives file-level errors priority (%s)", async (order) => {
+  await fixture("equation.docx", "equation-failure");
+  await fixture("invalid.docx", "file-failure");
+  const inputs = order === "equation-first"
+    ? ["equation.docx", "invalid.docx"]
+    : ["invalid.docx", "equation.docx"];
+  expect(run(...inputs).status).toBe(2);
+});
+
+it("continues after both failure types and returns 2 when a later file succeeds", async () => {
+  await fixture("invalid.docx", "file-failure");
+  await fixture("equation.docx", "equation-failure");
+  await fixture("good.docx", "valid");
+  const result = run("invalid.docx", "equation.docx", "good.docx");
+  expect(result.status).toBe(2);
+  expect(result.stdout).toContain("1 equation(s) converted -> good.math.docx");
+  expect(readdirSync(dir)).toContain("good.math.docx");
+});
+
+it("returns 1 when equation failures are the only failures", async () => {
+  await fixture("equation.docx", "equation-failure");
+  await fixture("good.docx", "valid");
+  const result = run("equation.docx", "good.docx");
+  expect(result.status).toBe(1);
+  expect(readdirSync(dir)).toContain("good.math.docx");
+});
+
 it.each(["-o", "--output"])("rejects %s with two inputs before writing", (option) => {
   writeFileSync(join(dir, "a.pptx"), deck);
   writeFileSync(join(dir, "b.pptx"), deck);
@@ -70,6 +105,27 @@ it("preserves explicit output for one file", () => {
   const result = run("a.pptx", "-o", "custom.pptx");
   expect(result.status).toBe(0);
   expect(readdirSync(dir)).toContain("custom.pptx");
+});
+
+it("accepts supported extensions case-insensitively", async () => {
+  writeFileSync(join(dir, "deck.PPTX"), deck);
+  await document("notes.DOCX");
+  const result = run("deck.PPTX", "notes.DOCX");
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain("deck.math.PPTX");
+  expect(result.stdout).toContain("notes.math.DOCX");
+});
+
+it("rejects unsupported extensions without overwriting and continues", async () => {
+  await document("legacy.pptm");
+  const original = readFileSync(join(dir, "legacy.pptm"));
+  await document("good.docx");
+  const result = run("legacy.pptm", "good.docx");
+  expect(result.status).toBe(2);
+  expect(result.stderr).toContain("legacy.pptm");
+  expect(result.stderr).toContain("unsupported file extension");
+  expect(result.stdout).toContain("good.math.docx");
+  expect(readFileSync(join(dir, "legacy.pptm"))).toEqual(original);
 });
 
 it("reports a missing output name without writing", () => {
