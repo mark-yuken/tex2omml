@@ -9,7 +9,12 @@ Write `$E = mc^2$` in a slide or a document, run `tex2omml`, and get real Office
 ```bash
 npx tex2omml lecture.pptx        # writes lecture.math.pptx
 npx tex2omml notes.docx -o out.docx
+npx tex2omml "lecture slides.pptx" notes.docx
 ```
+
+Input filenames must end in `.pptx` or `.docx` (case-insensitive). Each input produces its own `<name>.math.<ext>` and conversion summary. Use `-o` or `--output` with a single supported input. Unsupported extensions and other file-level errors are reported per file; processing continues with the remaining inputs.
+
+Exit status: `0` if all files succeed, `1` if an equation fails and no file-level failure occurs, or `2` if any file-level read, conversion, write, or unsupported-extension failure occurs. File-level failures take priority over equation failures, regardless of input order.
 
 ## Why
 
