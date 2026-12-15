@@ -1,0 +1,69 @@
+# Publishes a GitHub release to npm and then to the MCP Registry.
+#
+# npm: trusted publishing (OIDC), no token. On npmjs.com the package's
+# trusted publisher must name this repository and the workflow file
+# "release.yml". Provenance is attached automatically.
+#
+# To release: bump "version" in package.json and server.json, update
+# CHANGELOG.md, merge, then publish a GitHub release tagged v<version>.
+name: release
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      - name: Check versions match
+        run: |
+          v=$(jq -r .version package.json)
+          test "$(jq -r .version server.json)" = "$v"
+          if [ "${{ github.event_name }}" = release ]; then
+            test "${{ github.event.release.tag_name }}" = "v$v"
+          fi
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Publish to npm
+        run: |
+          v=$(jq -r .version package.json)
+          if npm view "tex2omml@$v" version >/dev/null 2>&1; then
+            echo "tex2omml@$v is already on npm, skipping"
+          else
+            npm publish --access public
+          fi
+      - name: Check dist-tags
+        run: npm view tex2omml dist-tags
+
+  mcp-registry:
+    needs: npm
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check that the version is on npm
+        run: |
+          v=$(jq -r .version server.json)
+          for i in 1 2 3 4 5 6; do
+            npm view "tex2omml@$v" mcpName | grep -qx "$(jq -r .name server.json)" && exit 0
+            sleep 10
+          done
+          exit 1
+      - name: Install mcp-publisher
+        run: |
+          curl -sL "https://github.com/modelcontextprotocol/registry/releases/latest/download/mcp-publisher_linux_amd64.tar.gz" | tar xz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
