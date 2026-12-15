@@ -55,3 +55,9 @@ LibreOffice and Google Slides don't render equations in slides, so they can't be
 - Run `npm run coverage` if the corpus changed, and commit `COVERAGE.md`.
 
 By contributing you agree that your work is released under the [MIT License](LICENSE).
+
+## Releasing (maintainers)
+
+1. Bump `version` in `package.json` (`npm version <x.y.z> --no-git-tag-version`) and both versions in `server.json`.
+2. Add the release to `CHANGELOG.md`, crediting contributors.
+3. Merge, then publish a GitHub release tagged `v<x.y.z>`. The [release workflow](.github/workflows/release.yml) publishes to npm through trusted publishing (with provenance) and then to the MCP Registry.
