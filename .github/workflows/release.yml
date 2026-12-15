@@ -54,12 +54,13 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v4
-      - name: Check that the version is on npm
+      # A new version can take a few minutes to show up after npm publish.
+      - name: Wait until the version is on npm
         run: |
           v=$(jq -r .version server.json)
-          for i in 1 2 3 4 5 6; do
-            npm view "tex2omml@$v" mcpName | grep -qx "$(jq -r .name server.json)" && exit 0
-            sleep 10
+          for i in $(seq 1 40); do
+            npm view "tex2omml@$v" mcpName 2>/dev/null | grep -qx "$(jq -r .name server.json)" && exit 0
+            sleep 15
           done
           exit 1
       - name: Install mcp-publisher
