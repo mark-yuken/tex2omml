@@ -127,7 +127,7 @@ Options: `fontSize` (points), `color` (`"RRGGBB"`), `fallback` (default `true`),
 
 LaTeX is parsed by [Temml](https://temml.org) into MathML, then tex2omml maps the MathML tree to OMML (fractions, scripts, n-ary operators with their bodies, delimiters, accents, matrices, equation arrays, ...). A small pre-processor rewrites `physics` and `siunitx` commands that Temml handles differently from those packages.
 
-Every equation in [corpus/](corpus/) (164 so far, from mechanics to general relativity) is converted in the tests, and [COVERAGE.md](COVERAGE.md) reports the result. `npm run gallery` builds [examples/physics-gallery.pptx](examples/physics-gallery.pptx) for checking by eye in PowerPoint.
+Every equation in [corpus/](corpus/) (204 so far, from mechanics and general relativity to machine learning and statistics) is converted in the tests, and [COVERAGE.md](COVERAGE.md) reports the result. `npm run gallery` builds [examples/physics-gallery.pptx](examples/physics-gallery.pptx) for checking by eye in PowerPoint.
 
 ## Known limitations
 
